@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillMap — Crack Every Domain</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050508;
+    --surface: #0d0d14;
+    --card: #111118;
+    --border: rgba(255,255,255,0.07);
+    --accent1: #7EFFA0;
+    --accent2: #FF6B6B;
+    --accent3: #5B8EFF;
+    --accent4: #FFD166;
+    --accent5: #C77DFF;
+    --accent6: #06D6A0;
+    --text: #F0EEF8;
+    --muted: rgba(240,238,248,0.45);
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    backdrop-filter: blur(20px);
+    background: rgba(5,5,8,0.8);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--accent1); }
+  .nav-stats {
+    display: flex; gap: 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .nav-stat strong { color: var(--accent4); font-size: 0.85rem; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 10rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+  .orb1 { width: 600px; height: 600px; background: var(--accent3); top: -100px; right: -100px; }
+  .orb2 { width: 400px; height: 400px; background: var(--accent1); bottom: 0; left: 20%; }
+  .orb3 { width: 300px; height: 300px; background: var(--accent5); top: 50%; left: -100px; }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--accent1);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--accent1);
+  }
+  .hero h1 {
+    font-family: var(--font-head);
+    font-size: clamp(3.5rem, 8vw, 8rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    max-width: 900px;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent1); }
+  .hero h1 .stroke {
+    -webkit-text-stroke: 1.5px var(--accent3);
+    color: transparent;
+  }
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    font-weight: 300;
+  }
+
+  /* SEARCH BAR */
+  .search-wrap {
+    display: flex; gap: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    width: 100%;
+    max-width: 680px;
+    transition: border-color 0.2s;
+  }
+  .search-wrap:focus-within { border-color: var(--accent1); }
+  .search-wrap input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 1.1rem 1.5rem;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+  }
+  .search-wrap input::placeholder { color: var(--muted); }
+  .search-wrap button {
+    background: var(--accent1);
+    border: none;
+    padding: 1rem 2rem;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    color: #050508;
+    letter-spacing: 0.05em;
+    transition: opacity 0.2s;
+  }
+  .search-wrap button:hover { opacity: 0.85; }
+
+  /* TICKER */
+  .ticker-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0.85rem 0;
+    background: var(--surface);
+  }
+  .ticker {
+    display: flex; gap: 3rem;
+    animation: ticker 40s linear infinite;
+    white-space: nowrap;
+    width: max-content;
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .ticker-item {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .ticker-item::before { content: '●'; font-size: 0.4rem; }
+  .ticker-item.hot { color: var(--accent2); }
+  .ticker-item.new { color: var(--accent1); }
+
+  /* FILTERS */
+  .filters-section {
+    padding: 3rem 4rem 1rem;
+  }
+  .filter-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .filter-chips {
+    display: flex; flex-wrap: wrap; gap: 0.6rem;
+  }
+  .chip {
+    padding: 0.5rem 1.2rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+    font-family: var(--font-body);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    color: var(--muted);
+    position: relative;
+    overflow: hidden;
+  }
+  .chip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .chip:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .chip.active { color: #050508; border-color: transparent; }
+  .chip[data-domain="all"].active { background: var(--text); }
+  .chip[data-domain="Technology"].active, .chip[data-domain="Technology"]:hover.active { background: var(--accent3); }
+  .chip[data-domain="Healthcare"].active { background: var(--accent2); }
+  .chip[data-domain="Finance"].active { background: var(--accent4); }
+  .chip[data-domain="Creative"].active { background: var(--accent5); }
+  .chip[data-domain="Engineering"].active { background: var(--accent6); }
+  .chip[data-domain="Business"].active { background: #FF9F43; }
+  .chip[data-domain="Education"].active { background: #48CAE4; }
+  .chip[data-domain="Legal"].active { background: #E9C46A; }
+  .chip[data-domain="Science"].active { background: #90BE6D; }
+  .chip[data-domain="Trades"].active { background: #F4A261; }
+  .chip[data-domain="Media"].active { background: #FF6B9D; }
+  .chip[data-domain="Government"].active { background: #A8DADC; color: #050508 !important; }
+
+  /* MAIN GRID */
+  .main {
+    padding: 2rem 4rem 6rem;
+  }
+  .section-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title {
+    font-family: var(--font-head);
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .results-count {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* JOB GRID */
+  .job-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.2rem;
+  }
+
+  /* JOB CARD */
+  .job-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .job-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .job-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.15); }
+  .job-card:hover::before { opacity: 1; }
+
+  /* Domain-specific accent lines */
+  .card-Technology::before { background: var(--accent3); }
+  .card-Healthcare::before { background: var(--accent2); }
+  .card-Finance::before { background: var(--accent4); }
+  .card-Creative::before { background: var(--accent5); }
+  .card-Engineering::before { background: var(--accent6); }
+  .card-Business::before { background: #FF9F43; }
+  .card-Education::before { background: #48CAE4; }
+  .card-Legal::before { background: #E9C46A; }
+  .card-Science::before { background: #90BE6D; }
+  .card-Trades::before { background: #F4A261; }
+  .card-Media::before { background: #FF6B9D; }
+  .card-Government::before { background: #A8DADC; }
+
+  .card-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 1rem;
+  }
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+  }
+  .domain-badge {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .card-title {
+    font-family: var(--font-head);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    line-height: 1.3;
+  }
+  .card-salary {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent1);
+    margin-bottom: 0.8rem;
+  }
+  .card-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+  .skills-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+  }
+  .skills-list {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+  }
+  .skill-tag {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    font-weight: 500;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .skill-tag:hover { background: rgba(255,255,255,0.12); }
+  .skill-tag.core { background: rgba(126,255,160,0.1); color: var(--accent1); border-color: rgba(126,255,160,0.2); }
+
+  /* CARD FOOTER */
+  .card-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .demand-bar-wrap {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 0.72rem; color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  .demand-bar {
+    width: 60px; height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .demand-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent1);
+  }
+  .demand-fill.medium { background: var(--accent4); }
+  .demand-fill.low { background: var(--muted); }
+  .growth-badge {
+    font-size: 0.7rem;
+    font-family: var(--font-mono);
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    background: rgba(126,255,160,0.1);
+    color: var(--accent1);
+  }
+  .growth-badge.neg { background: rgba(255,107,107,0.1); color: var(--accent2); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(5,5,8,0.92);
+    backdrop-filter: blur(16px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    max-width: 760px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 2.5rem;
+    transform: translateY(20px) scale(0.98);
+    transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+    position: relative;
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal-close {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.12); color: var(--text); }
+  .modal-header { margin-bottom: 2rem; }
+  .modal-domain {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .modal-title {
+    font-family: var(--font-head);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+  .modal-salary {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--accent1);
+  }
+  .modal-section { margin-bottom: 1.8rem; }
+  .modal-section-title {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .modal-section-title::before {
+    content: '';
+    width: 4px; height: 16px;
+    background: var(--accent1);
+    border-radius: 2px;
+  }
+  .modal-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+  .modal-skills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .modal-skill {
+    padding: 0.4rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    transition: all 0.2s;
+  }
+  .modal-skill.core {
+    background: rgba(126,255,160,0.1);
+    color: var(--accent1);
+    border-color: rgba(126,255,160,0.25);
+  }
+  .modal-skill.soft {
+    background: rgba(91,142,255,0.1);
+    color: var(--accent3);
+    border-color: rgba(91,142,255,0.25);
+  }
+  .roadmap-steps {
+    display: flex; flex-direction: column; gap: 0.8rem;
+  }
+  .roadmap-step {
+    display: flex; gap: 1rem; align-items: flex-start;
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(126,255,160,0.1);
+    border: 1px solid rgba(126,255,160,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent1);
+    flex-shrink: 0;
+  }
+  .step-content { font-size: 0.85rem; color: var(--muted); line-height: 1.6; padding-top: 0.2rem; }
+  .step-content strong { color: var(--text); font-weight: 600; }
+
+  /* STATS SECTION */
+  .stats-section {
+    padding: 4rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: var(--font-head);
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent1), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 0.4rem;
+  }
+
+  /* EMPTY STATE */
+  .empty {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 6rem 2rem;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty h3 { font-family: var(--font-head); font-size: 1.3rem; color: var(--text); margin-bottom: 0.5rem; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-stats { display: none; }
+    .hero { padding: 8rem 1.5rem 3rem; }
+    .hero h1 { font-size: 3rem; }
+    .filters-section, .main { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .job-grid { grid-template-columns: 1fr; }
+    .stats-section { grid-template-columns: repeat(2, 1fr); padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Skill<span>Map</span></div>
+  <div class="nav-stats">
+    <span><strong>500+</strong> Jobs</span>
+    <span><strong>12</strong> Domains</span>
+    <span><strong>2000+</strong> Skills Mapped</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-orb orb1"></div>
+  <div class="hero-bg-orb orb2"></div>
+  <div class="hero-bg-orb orb3"></div>
+  <div class="hero-eyebrow">Your career intelligence hub</div>
+  <h1>Crack <em>Every</em><br><span class="stroke">Domain</span> &<br>Land Any Job</h1>
+  <p class="hero-sub">Explore 500+ jobs across 12 career domains. Discover every skill you need, understand market demand, and map your path to success — all in one place.</p>
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Search jobs, skills, or domains..." />
+    <button onclick="handleSearch()">Search →</button>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker"></div>
+</div>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stat-item"><div class="stat-num">12</div><div class="stat-label">Career Domains</div></div>
+  <div class="stat-item"><div class="stat-num">500+</div><div class="stat-label">Job Roles</div></div>
+  <div class="stat-item"><div class="stat-num">2K+</div><div class="stat-label">Skills Mapped</div></div>
+  <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">Opportunities</div></div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters-section">
+  <div class="filter-label">Filter by Domain</div>
+  <div class="filter-chips" id="filterChips"></div>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="section-header">
+    <div class="section-title">All Job Roles</div>
+    <div class="results-count" id="resultsCount"></div>
+  </div>
+  <div class="job-grid" id="jobGrid"></div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-close" onclick="closeModalDirect()">✕</div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const DOMAINS = [
+  { id: 'Technology', color: '#5B8EFF', icon: '💻' },
+  { id: 'Healthcare', color: '#FF6B6B', icon: '🏥' },
+  { id: 'Finance', color: '#FFD166', icon: '💰' },
+  { id: 'Creative', color: '#C77DFF', icon: '🎨' },
+  { id: 'Engineering', color: '#06D6A0', icon: '⚙️' },
+  { id: 'Business', color: '#FF9F43', icon: '📈' },
+  { id: 'Education', color: '#48CAE4', icon: '📚' },
+  { id: 'Legal', color: '#E9C46A', icon: '⚖️' },
+  { id: 'Science', color: '#90BE6D', icon: '🔬' },
+  { id: 'Trades', color: '#F4A261', icon: '🔧' },
+  { id: 'Media', color: '#FF6B9D', icon: '📡' },
+  { id: 'Government', color: '#A8DADC', icon: '🏛️' },
+];
+
+const JOBS = [
+  // TECHNOLOGY
+  { id:1, title:'Software Engineer', domain:'Technology', icon:'💻', salary:'$90K–$180K', demand:95, growth:'+25%', desc:'Design, develop, and maintain software systems and applications across multiple platforms and languages.', skills:['Python','JavaScript','Data Structures','Algorithms','Git','REST APIs','OOP'], softSkills:['Problem-Solving','Communication','Collaboration'], roadmap:['Learn programming fundamentals (Python/JS)','Study data structures & algorithms','Build 3–5 personal projects','Contribute to open-source','Ace coding interviews (LeetCode)','Land internship or junior role'] },
+  { id:2, title:'Machine Learning Engineer', domain:'Technology', icon:'🤖', salary:'$120K–$220K', demand:98, growth:'+35%', desc:'Build AI/ML models and deploy them at scale to power intelligent products and services.', skills:['Python','TensorFlow','PyTorch','Statistics','Linear Algebra','SQL','MLOps'], softSkills:['Analytical Thinking','Research Skills','Curiosity'], roadmap:['Master Python & statistics','Study ML fundamentals (Coursera, Fast.ai)','Practice on Kaggle competitions','Learn MLOps (Docker, Kubernetes)','Build ML portfolio projects','Apply at AI-focused companies'] },
+  { id:3, title:'Frontend Developer', domain:'Technology', icon:'🖥️', salary:'$75K–$155K', demand:90, growth:'+22%', desc:'Build beautiful, accessible, and performant user interfaces that delight millions of users.', skills:['HTML/CSS','JavaScript','React','TypeScript','Figma','Web Performance','Accessibility'], softSkills:['Attention to Detail','Creativity','User Empathy'], roadmap:['Master HTML, CSS, JavaScript','Learn React or Vue.js','Study UX/UI principles','Build responsive portfolio site','Learn TypeScript','Apply for frontend roles'] },
+  { id:4, title:'DevOps Engineer', domain:'Technology', icon:'🔄', salary:'$100K–$175K', demand:92, growth:'+28%', desc:'Bridge development and operations to enable fast, reliable software delivery pipelines.', skills:['Linux','Docker','Kubernetes','CI/CD','AWS/GCP/Azure','Terraform','Monitoring'], softSkills:['Systems Thinking','Reliability Focus','Collaboration'], roadmap:['Learn Linux fundamentals','Master Docker and Kubernetes','Study cloud (AWS/GCP)','Learn CI/CD pipelines','Get cloud certifications','Work on DevOps projects'] },
+  { id:5, title:'Cybersecurity Analyst', domain:'Technology', icon:'🛡️', salary:'$85K–$160K', demand:97, growth:'+33%', desc:'Protect organizations from cyber threats by identifying vulnerabilities and implementing security measures.', skills:['Network Security','Ethical Hacking','SIEM Tools','Python','CompTIA Security+','Incident Response','Cryptography'], softSkills:['Critical Thinking','Vigilance','Integrity'], roadmap:['Learn networking fundamentals','Study cybersecurity basics (CompTIA+)','Set up home lab (Kali Linux)','Get CEH or CISSP certification','Practice on HackTheBox/TryHackMe','Apply for SOC Analyst roles'] },
+  { id:6, title:'Data Scientist', domain:'Technology', icon:'📊', salary:'$95K–$180K', demand:94, growth:'+30%', desc:'Extract insights from complex datasets to drive strategic business decisions using statistical modeling.', skills:['Python','R','SQL','Machine Learning','Statistics','Data Visualization','Pandas'], softSkills:['Storytelling','Curiosity','Business Acumen'], roadmap:['Learn Python and SQL','Study statistics and probability','Master visualization (Tableau, matplotlib)','Learn ML algorithms','Build end-to-end data projects','Create compelling data portfolio'] },
+  { id:7, title:'Cloud Architect', domain:'Technology', icon:'☁️', salary:'$140K–$250K', demand:96, growth:'+40%', desc:'Design and oversee cloud infrastructure solutions that are scalable, secure, and cost-effective.', skills:['AWS','Azure','GCP','Terraform','Microservices','Networking','Security'], softSkills:['Strategic Thinking','Leadership','Communication'], roadmap:['Master one cloud platform (AWS)','Learn Infrastructure as Code','Get AWS Solutions Architect cert','Study distributed systems','Lead cloud migration projects','Advance to architect role'] },
+  { id:8, title:'Mobile App Developer', domain:'Technology', icon:'📱', salary:'$85K–$160K', demand:88, growth:'+20%', desc:'Create seamless mobile experiences for iOS and Android platforms used by billions worldwide.', skills:['Swift/Kotlin','React Native','Flutter','UI/UX for Mobile','APIs','Git','App Store Optimization'], softSkills:['User-Centric Thinking','Patience','Attention to Detail'], roadmap:['Choose iOS (Swift) or Android (Kotlin)','Learn Flutter for cross-platform','Study mobile UX guidelines','Publish apps to App/Play Store','Learn analytics & monetization','Build a 3+ app portfolio'] },
+  { id:9, title:'Blockchain Developer', domain:'Technology', icon:'⛓️', salary:'$110K–$200K', demand:82, growth:'+28%', desc:'Build decentralized applications and smart contracts on blockchain platforms like Ethereum.', skills:['Solidity','Web3.js','Ethereum','Smart Contracts','Cryptography','JavaScript','DeFi'], softSkills:['Innovation Mindset','Self-Learning','Rigor'], roadmap:['Learn blockchain fundamentals','Master Solidity (smart contracts)','Build DApps on Ethereum testnet','Study DeFi protocols','Audit smart contracts for security','Contribute to Web3 projects'] },
+  { id:10, title:'UI/UX Designer', domain:'Technology', icon:'🎭', salary:'$70K–$145K', demand:89, growth:'+18%', desc:'Design intuitive, beautiful product experiences through research, prototyping, and visual design.', skills:['Figma','User Research','Wireframing','Prototyping','Design Systems','Accessibility','Adobe XD'], softSkills:['Empathy','Visual Thinking','Feedback Receptivity'], roadmap:['Learn design fundamentals','Master Figma','Study UX research methods','Build a case study portfolio','Learn design systems','Apply for junior UX roles'] },
+
+  // HEALTHCARE
+  { id:11, title:'Physician / Doctor', domain:'Healthcare', icon:'👨‍⚕️', salary:'$200K–$400K', demand:95, growth:'+15%', desc:'Diagnose and treat illnesses, injuries, and medical conditions, providing comprehensive patient care.', skills:['Clinical Diagnosis','Patient Communication','Medical Knowledge','EHR Systems','Evidence-Based Medicine','Pharmacology','Anatomy'], softSkills:['Empathy','Composure Under Pressure','Lifelong Learning'], roadmap:['Complete MBBS/MD degree (5–8 years)','Residency training (3–7 years)','Board certifications','Fellowship for specialization','Continuous medical education','Build patient trust & reputation'] },
+  { id:12, title:'Registered Nurse', domain:'Healthcare', icon:'👩‍⚕️', salary:'$60K–$110K', demand:98, growth:'+20%', desc:'Provide direct patient care, administer medications, and coordinate with healthcare teams.', skills:['Patient Assessment','IV Therapy','Medication Administration','Critical Care','EHR/EMR','BLS/ACLS','Wound Care'], softSkills:['Compassion','Stamina','Teamwork'], roadmap:['Earn BSN degree (4 years)','Pass NCLEX-RN exam','Work in clinical settings','Specialize (ICU, ER, Pediatrics)','Earn advanced certifications','Pursue NP or leadership roles'] },
+  { id:13, title:'Physical Therapist', domain:'Healthcare', icon:'🦾', salary:'$70K–$100K', demand:90, growth:'+18%', desc:'Help patients recover mobility and manage pain through targeted exercise and rehabilitation programs.', skills:['Anatomy','Manual Therapy','Exercise Prescription','Patient Assessment','Rehabilitation','Modalities','Documentation'], softSkills:['Motivation','Patience','Interpersonal Skills'], roadmap:['Complete pre-PT coursework','Earn DPT degree (3 years)','Clinical rotations','Pass NPTE licensure exam','Specialize in sports/ortho/neuro','Consider board certification'] },
+  { id:14, title:'Surgeon', domain:'Healthcare', icon:'🔪', salary:'$300K–$600K', demand:88, growth:'+12%', desc:'Perform complex surgical procedures to treat diseases, injuries, and deformities with precision.', skills:['Surgical Techniques','Anatomy','Sterile Technique','Patient Assessment','Medical Equipment','Laparoscopy','Emergency Medicine'], softSkills:['Precision','Decisiveness','Calm Under Pressure'], roadmap:['MBBS + surgery specialization','General surgery residency (5 years)','Sub-specialty fellowship','Board certification','Build surgical volume','Research & publications'] },
+  { id:15, title:'Medical Researcher', domain:'Healthcare', icon:'🧬', salary:'$65K–$130K', demand:85, growth:'+22%', desc:'Conduct scientific studies to advance medical knowledge and develop new treatments and therapies.', skills:['Research Methodology','Statistics','Lab Techniques','Grant Writing','Clinical Trials','Data Analysis','Academic Writing'], softSkills:['Curiosity','Persistence','Rigor'], roadmap:['PhD in biomedical sciences','Postdoctoral research','Publish peer-reviewed papers','Secure research grants','Build lab or join institute','Lead independent research'] },
+  { id:16, title:'Pharmacist', domain:'Healthcare', icon:'💊', salary:'$120K–$145K', demand:85, growth:'+5%', desc:'Dispense medications, counsel patients on drug interactions, and collaborate with clinical teams.', skills:['Pharmacology','Drug Interactions','Patient Counseling','Compounding','Pharmacy Law','Clinical Knowledge','EHR Systems'], softSkills:['Detail Orientation','Communication','Ethics'], roadmap:['Earn PharmD degree (4 years)','Complete NAPLEX/MPJE exams','Residency for clinical roles','Specialize (oncology, ambulatory)','Stay updated on new drugs','Consider industry or consulting roles'] },
+  { id:17, title:'Dentist', domain:'Healthcare', icon:'🦷', salary:'$150K–$250K', demand:87, growth:'+10%', desc:'Diagnose and treat oral health conditions including cavities, gum disease, and orthodontic issues.', skills:['Oral Surgery','Prosthodontics','Radiology','Patient Communication','Dental Instruments','Anesthesia','Preventive Care'], softSkills:['Manual Dexterity','Patient Comfort','Business Management'], roadmap:['DDS/DMD degree (4 years)','Dental board exams','Residency for specialization','Private practice or group practice','Build patient base','Specialize (ortho, implants)'] },
+  { id:18, title:'Mental Health Counselor', domain:'Healthcare', icon:'🧠', salary:'$45K–$85K', demand:96, growth:'+25%', desc:'Provide therapy and counseling services to help individuals manage mental health conditions and life challenges.', skills:['CBT/DBT','Assessment & Diagnosis','Crisis Intervention','Motivational Interviewing','DSM-5','Case Management','Group Therapy'], softSkills:['Active Listening','Empathy','Boundaries'], roadmap:['Masters in counseling or psychology','3000+ supervised clinical hours','State licensure (LPC/LMHC)','Specialize in trauma/addiction/etc.','Private practice or agency work','Maintain continuing education'] },
+
+  // FINANCE
+  { id:19, title:'Investment Banker', domain:'Finance', icon:'🏦', salary:'$100K–$400K', demand:80, growth:'+8%', desc:'Advise corporations on mergers, acquisitions, and capital raises through equity and debt offerings.', skills:['Financial Modeling','Valuation','M&A','Excel','PowerPoint','Capital Markets','DCF Analysis'], softSkills:['Resilience','Attention to Detail','Client Relations'], roadmap:['Finance/Economics degree','Internship at bulge bracket bank','Network aggressively (LinkedIn)','Master Excel & financial modeling','Land analyst role','CFA charter for advancement'] },
+  { id:20, title:'Financial Analyst', domain:'Finance', icon:'📉', salary:'$60K–$110K', demand:88, growth:'+12%', desc:'Analyze financial data to guide investment decisions and business strategy for organizations.', skills:['Financial Modeling','Excel','Bloomberg Terminal','SQL','Accounting','Valuation','Forecasting'], softSkills:['Analytical Thinking','Communication','Accuracy'], roadmap:['Finance or accounting degree','CFA Level 1 exam','Excel & financial modeling courses','Entry-level analyst role','CFA Level 2 & 3','Specialize in sector/asset class'] },
+  { id:21, title:'Chartered Accountant', domain:'Finance', icon:'📋', salary:'$70K–$150K', demand:90, growth:'+10%', desc:'Prepare and audit financial statements, ensure compliance, and provide strategic financial advice.', skills:['Auditing','Taxation','IFRS/GAAP','Financial Reporting','Accounting Software','Internal Controls','Excel'], softSkills:['Integrity','Meticulousness','Client Communication'], roadmap:['Commerce degree','CA/CPA examination pathway','Articleship/internship (3 years)','Final CA exams','Join Big 4 or industry','Specialize in tax or audit'] },
+  { id:22, title:'Actuary', domain:'Finance', icon:'📐', salary:'$85K–$175K', demand:92, growth:'+20%', desc:'Use mathematics and statistics to assess financial risk in insurance, pensions, and investments.', skills:['Probability & Statistics','Actuarial Science','R/Python','Risk Modeling','Financial Mathematics','Excel','SOA/CAS Exams'], softSkills:['Analytical Thinking','Communication','Attention to Detail'], roadmap:['Math/Statistics/Actuarial degree','Pass SOA/CAS preliminary exams','Actuarial internship','Continue exam series (10 exams total)','Associate then Fellow status','Specialize in health/P&C/life'] },
+  { id:23, title:'Risk Manager', domain:'Finance', icon:'⚠️', salary:'$80K–$160K', demand:87, growth:'+18%', desc:'Identify, assess, and mitigate financial, operational, and strategic risks for organizations.', skills:['Risk Assessment','VaR Modeling','Regulatory Compliance','Excel','SQL','Basel III','FRM Certification'], softSkills:['Judgment','Communication','Scenario Planning'], roadmap:['Finance/Risk Management degree','FRM Part 1 & 2 exams','Work in risk at bank or insurer','Understand regulatory frameworks','Lead risk frameworks','Chief Risk Officer path'] },
+  { id:24, title:'Financial Planner', domain:'Finance', icon:'🎯', salary:'$55K–$120K', demand:85, growth:'+15%', desc:'Help individuals and families achieve financial goals through planning, investment, and budgeting strategies.', skills:['CFP Certification','Retirement Planning','Tax Planning','Investment Management','Insurance','Estate Planning','Client Relations'], softSkills:['Trustworthiness','Listening','Patience'], roadmap:['Finance/Business degree','CFP coursework and exam','Work at RIA or wirehouse','Build client book of business','Grow to independent practice','Specialize in HNW or niches'] },
+
+  // CREATIVE
+  { id:25, title:'Graphic Designer', domain:'Creative', icon:'🎨', salary:'$45K–$95K', demand:75, growth:'+5%', desc:'Create visual content for brands, marketing, print, and digital media that communicates powerfully.', skills:['Adobe Illustrator','Photoshop','InDesign','Typography','Color Theory','Brand Identity','Layout Design'], softSkills:['Visual Creativity','Client Communication','Adaptability'], roadmap:['Learn Adobe Creative Suite','Study design theory & typography','Build diverse portfolio','Freelance for early clients','Join agency or in-house team','Specialize in brand/motion/UX'] },
+  { id:26, title:'Video Game Designer', domain:'Creative', icon:'🎮', salary:'$55K–$130K', demand:82, growth:'+15%', desc:'Conceptualize, design, and balance game mechanics, levels, and player experiences in video games.', skills:['Unity/Unreal Engine','C#/C++','Game Mechanics','Level Design','3D Modeling','Narrative Design','Playtesting'], softSkills:['Creativity','Player Empathy','Collaboration'], roadmap:['Play and analyze many games','Learn Unity or Unreal','Create small indie games','Study game design theory','Join a game jam','Apply to studios or go indie'] },
+  { id:27, title:'Animator', domain:'Creative', icon:'🎬', salary:'$50K–$110K', demand:78, growth:'+12%', desc:'Bring characters and stories to life through 2D and 3D animation for film, TV, games, and media.', skills:['Maya/Blender','After Effects','Character Rigging','Motion Principles','Storyboarding','Compositing','Drawing'], softSkills:['Artistic Skill','Storytelling','Patience'], roadmap:['Learn drawing and animation principles','Master Maya or Blender','Create demo reel (1-2 min)','Study at animation school or online','Apply to studios (Pixar, EA, etc.)','Specialize in VFX or character anim'] },
+  { id:28, title:'Fashion Designer', domain:'Creative', icon:'👗', salary:'$40K–$120K', demand:72, growth:'+3%', desc:'Design clothing and accessories, from concept sketches to finished garments for retail and haute couture.', skills:['Sketching','Pattern Making','Fabric Knowledge','Sewing','Adobe Illustrator','Fashion Trends','CAD for Fashion'], softSkills:['Aesthetic Sensibility','Business Acumen','Trend Awareness'], roadmap:['Fashion design degree or self-study','Learn pattern making & construction','Build lookbook portfolio','Intern at fashion house','Launch small collection','Build brand & social media presence'] },
+  { id:29, title:'Architect', domain:'Creative', icon:'🏛️', salary:'$65K–$130K', demand:80, growth:'+8%', desc:'Design functional, aesthetic, and safe buildings by balancing art, engineering, and human needs.', skills:['AutoCAD','Revit','SketchUp','Building Codes','Structural Knowledge','3D Visualization','Technical Drawing'], softSkills:['Spatial Thinking','Client Relations','Project Management'], roadmap:['B.Arch or M.Arch degree (5 years)','Internship at architecture firm','Pass ARE licensing exams','Work on diverse projects','Get licensed architect status','Specialize or start own firm'] },
+  { id:30, title:'Interior Designer', domain:'Creative', icon:'🛋️', salary:'$45K–$95K', demand:76, growth:'+5%', desc:'Transform spaces into functional, beautiful environments for homes, offices, hotels, and commercial spaces.', skills:['AutoCAD','3D Visualization','Space Planning','Material Selection','Lighting Design','Color Theory','Project Management'], softSkills:['Listening','Visual Creativity','Client Management'], roadmap:['Interior design degree or courses','Build a before/after portfolio','Work with local contractors','Learn 3D rendering software','Specialize (residential/commercial)','Build social media presence'] },
+  { id:31, title:'Content Creator / YouTuber', domain:'Creative', icon:'📹', salary:'$20K–$500K+', demand:85, growth:'+30%', desc:'Produce original video, photo, or written content for social platforms and build engaged audiences.', skills:['Video Production','Final Cut/Premiere','Storytelling','SEO','Social Media Strategy','Thumbnail Design','Audience Analytics'], softSkills:['Authenticity','Consistency','Business Mindset'], roadmap:['Choose niche and platform','Learn video production basics','Publish consistently for 6–12 months','Study YouTube SEO and thumbnails','Monetize (ads, sponsorships, merch)','Diversify revenue streams'] },
+  { id:32, title:'Photographer', domain:'Creative', icon:'📷', salary:'$30K–$90K', demand:73, growth:'+5%', desc:'Capture compelling images for editorial, commercial, wedding, portrait, or fine art photography.', skills:['Camera Technique','Lightroom/Photoshop','Lighting Design','Composition','Photo Editing','Client Management','Business'], softSkills:['Eye for Detail','Patience','People Skills'], roadmap:['Master camera fundamentals','Learn lighting (studio + natural)','Build portfolio by genre','Assist professional photographers','Launch freelance business','Build online presence & client base'] },
+
+  // ENGINEERING
+  { id:33, title:'Mechanical Engineer', domain:'Engineering', icon:'⚙️', salary:'$70K–$130K', demand:83, growth:'+10%', desc:'Design, develop, and test mechanical systems and devices from power plants to medical equipment.', skills:['CAD (SolidWorks/AutoCAD)','FEA Analysis','Thermodynamics','Fluid Mechanics','Manufacturing','Materials Science','MATLAB'], softSkills:['Problem-Solving','Project Management','Teamwork'], roadmap:['B.E./B.Tech in Mechanical','Internship at manufacturing firm','Learn CAD & simulation tools','Entry-level engineering role','PE license after 4 years','Specialize in robotics/HVAC/auto'] },
+  { id:34, title:'Civil Engineer', domain:'Engineering', icon:'🌉', salary:'$65K–$120K', demand:82, growth:'+8%', desc:'Design, build, and maintain infrastructure including roads, bridges, buildings, and water systems.', skills:['AutoCAD','Structural Analysis','Surveying','Building Codes','Project Management','GIS','Concrete Design'], softSkills:['Attention to Detail','Site Leadership','Client Communication'], roadmap:['Civil engineering degree','Internship at construction firm','Learn structural analysis software','EIT certification','Gain field experience (3 years)','PE license & project leadership'] },
+  { id:35, title:'Electrical Engineer', domain:'Engineering', icon:'⚡', salary:'$75K–$135K', demand:85, growth:'+12%', desc:'Design and develop electrical systems, circuits, and components for power, electronics, and communications.', skills:['Circuit Design','MATLAB/Simulink','PCB Design','Power Systems','Signal Processing','Embedded Systems','AutoCAD Electrical'], softSkills:['Analytical Thinking','Safety Awareness','Precision'], roadmap:['Electrical engineering degree','Learn circuit simulation (SPICE)','Internship in power or electronics','FE/PE examination','Specialize in power/telecom/controls','Lead engineering projects'] },
+  { id:36, title:'Aerospace Engineer', domain:'Engineering', icon:'🚀', salary:'$90K–$160K', demand:80, growth:'+8%', desc:'Design and test aircraft, spacecraft, and defense systems that push the boundaries of flight.', skills:['Aerodynamics','MATLAB','CAD','Propulsion','Structural Analysis','Systems Engineering','CFD Simulation'], softSkills:['Precision','Big-Picture Thinking','Team Collaboration'], roadmap:['Aerospace engineering degree','Internship at NASA/SpaceX/Boeing','Learn CFD and FEA software','Entry aerospace engineer role','Security clearance (if defense)','Advance to lead engineer/systems arch'] },
+  { id:37, title:'Chemical Engineer', domain:'Engineering', icon:'⚗️', salary:'$80K–$150K', demand:80, growth:'+10%', desc:'Design processes to transform raw materials into products including fuels, medicines, and materials.', skills:['Process Design','Chemical Reaction Eng.','ASPEN/HYSYS','Thermodynamics','Safety Engineering','Mass & Energy Balances','Lab Techniques'], softSkills:['Problem-Solving','Safety Mindset','Process Thinking'], roadmap:['Chemical engineering degree','Internship at refinery/pharma','Learn process simulation software','Entry process engineering role','PE licensure','Specialize in pharma/energy/polymer'] },
+  { id:38, title:'Robotics Engineer', domain:'Engineering', icon:'🤖', salary:'$95K–$175K', demand:94, growth:'+28%', desc:'Design and build robotic systems for manufacturing, healthcare, space, and consumer applications.', skills:['ROS','Python/C++','Computer Vision','Control Systems','Kinematics','Embedded Systems','SLAM'], softSkills:['Innovation','Systematic Thinking','Persistence'], roadmap:['Electrical/Mechanical/CS degree','Learn ROS & Python','Build robot projects at home','Contribute to open robotics projects','Work at robotics startup or lab','Specialize in autonomy/manipulation'] },
+
+  // BUSINESS
+  { id:39, title:'Product Manager', domain:'Business', icon:'📦', salary:'$90K–$180K', demand:93, growth:'+20%', desc:'Define product vision, prioritize features, and align engineering, design, and business teams to ship great products.', skills:['Product Strategy','Agile/Scrum','Data Analysis','User Research','Roadmapping','SQL','A/B Testing'], softSkills:['Leadership','Decisiveness','Cross-Functional Communication'], roadmap:['Business/CS/Engineering degree','Work in adjacent role (eng/design/biz)','Learn agile and product frameworks','Associate PM programs (Google, FB)','Lead product from 0→1','Director of Product path'] },
+  { id:40, title:'Entrepreneur / Founder', domain:'Business', icon:'🚀', salary:'$0–$∞', demand:88, growth:'+∞%', desc:'Identify market opportunities and build companies from scratch, managing everything from product to fundraising.', skills:['Business Model Design','Fundraising','Sales','Financial Modeling','Hiring','Product Sense','Marketing'], softSkills:['Resilience','Vision','Leadership'], roadmap:['Develop domain expertise first','Identify painful problem to solve','Validate with lean experiments','Build MVP with small team','Launch and iterate fast','Raise funding or bootstrap to profitability'] },
+  { id:41, title:'Marketing Manager', domain:'Business', icon:'📢', salary:'$60K–$130K', demand:87, growth:'+12%', desc:'Develop and execute marketing campaigns that build brand awareness and drive customer acquisition.', skills:['Digital Marketing','SEO/SEM','Social Media','Marketing Analytics','Email Marketing','Content Strategy','Brand Strategy'], softSkills:['Creativity','Data-Driven Thinking','Storytelling'], roadmap:['Marketing or business degree','Learn Google Analytics & Ads','Run campaigns for local businesses','Digital marketing certifications','Join marketing team at company','Specialize in performance or brand'] },
+  { id:42, title:'Human Resources Manager', domain:'Business', icon:'👥', salary:'$65K–$120K', demand:82, growth:'+7%', desc:'Manage talent acquisition, employee relations, compensation, and organizational development.', skills:['Talent Acquisition','HRIS Systems','Employment Law','Performance Management','Compensation & Benefits','Conflict Resolution','L&D'], softSkills:['Empathy','Discretion','Organizational Skills'], roadmap:['HR or business degree','SHRM-CP or PHR certification','Entry HR coordinator role','Generalist experience 3–5 years','Specialize in HRBP or talent','People director or CHRO path'] },
+  { id:43, title:'Operations Manager', domain:'Business', icon:'🏭', salary:'$65K–$125K', demand:85, growth:'+9%', desc:'Optimize business processes, supply chains, and workflows to improve efficiency and profitability.', skills:['Process Optimization','Supply Chain','Lean/Six Sigma','ERP Systems','Data Analysis','Budget Management','Project Management'], softSkills:['Systems Thinking','Leadership','Problem-Solving'], roadmap:['Business/Industrial Engineering degree','Learn Lean & Six Sigma','Entry operations analyst role','Black Belt certification','Operations manager after 5 years','VP Operations or COO path'] },
+  { id:44, title:'Business Analyst', domain:'Business', icon:'🔍', salary:'$60K–$110K', demand:88, growth:'+14%', desc:'Analyze business processes and data to identify improvements and translate needs into technical solutions.', skills:['SQL','Excel','Business Process Modeling','Requirements Gathering','Jira','Data Visualization','BPMN'], softSkills:['Analytical Thinking','Communication','Stakeholder Management'], roadmap:['Business/IT degree','Learn SQL and Excel deeply','Entry BA role or IT consultant','CBAP certification','Lead process improvement projects','Senior BA or Product Owner path'] },
+
+  // EDUCATION
+  { id:45, title:'K-12 Teacher', domain:'Education', icon:'📝', salary:'$40K–$80K', demand:90, growth:'+8%', desc:'Educate and inspire students in core subjects, fostering intellectual growth and social development.', skills:['Curriculum Development','Classroom Management','Differentiated Instruction','Assessment Design','EdTech Tools','Communication','Lesson Planning'], softSkills:['Patience','Empathy','Passion for Learning'], roadmap:['Education degree (B.Ed)','Student teaching (semester)','State teaching licensure','Entry classroom teacher position','Pursue subject specialization','MEd or school counselor path'] },
+  { id:46, title:'University Professor', domain:'Education', icon:'🎓', salary:'$70K–$170K', demand:78, growth:'+5%', desc:'Teach undergraduate/graduate courses, conduct original research, and mentor the next generation of scholars.', skills:['Research Methodology','Academic Writing','Grant Writing','Public Speaking','Curriculum Design','Mentoring','Subject Expertise'], softSkills:['Intellectual Curiosity','Leadership','Communication'], roadmap:['PhD in relevant field (5–7 years)','Postdoctoral research','Publish 5+ peer-reviewed papers','Apply for tenure-track positions','Earn tenure over 6 years','Full professor with research lab'] },
+  { id:47, title:'Instructional Designer', domain:'Education', icon:'📐', salary:'$55K–$100K', demand:88, growth:'+20%', desc:'Design and develop engaging learning experiences, eLearning courses, and training programs.', skills:['Articulate Storyline','LMS Platforms','ADDIE Model','Adult Learning Theory','Graphic Design','Video Production','Assessment Design'], softSkills:['Creativity','Empathy','Project Management'], roadmap:['Education or communications degree','Learn Articulate Storyline 360','Build 3–5 eLearning samples','Join corporate L&D or edtech','Earn ATD certification','Senior ID or learning strategy role'] },
+  { id:48, title:'School Principal', domain:'Education', icon:'🏫', salary:'$80K–$130K', demand:80, growth:'+6%', desc:'Lead school operations, support teacher development, and create a positive learning environment.', skills:['Educational Leadership','Curriculum Oversight','Staff Management','Budget Management','Community Relations','Data Analysis','Policy Knowledge'], softSkills:['Visionary Leadership','Communication','Resilience'], roadmap:['Teaching experience (5+ years)','Masters in Educational Leadership','Administrative credential/license','Assistant principal role','Principal certification','Superintendent track'] },
+
+  // LEGAL
+  { id:49, title:'Lawyer / Attorney', domain:'Legal', icon:'⚖️', salary:'$70K–$300K', demand:85, growth:'+10%', desc:'Represent clients in legal matters, provide counsel, draft agreements, and argue cases in court.', skills:['Legal Research','Case Law Analysis','Contract Drafting','Litigation','Negotiation','Legal Writing','Client Counsel'], softSkills:['Analytical Thinking','Persuasion','Ethical Judgment'], roadmap:['Pre-law undergraduate degree','LSAT exam (165+ for top schools)','Juris Doctor (3 years)','Bar exam passage','Associate at law firm','Make partner or in-house counsel'] },
+  { id:50, title:'Judge', domain:'Legal', icon:'🔨', salary:'$100K–$250K', demand:75, growth:'+5%', desc:'Preside over legal proceedings, interpret laws, and deliver impartial verdicts in civil and criminal cases.', skills:['Legal Judgment','Procedural Law','Evidence Law','Constitutional Law','Written Opinions','Court Management','Impartiality'], softSkills:['Impartiality','Wisdom','Decisiveness'], roadmap:['Law degree + bar exam','15+ years legal practice','Strong professional reputation','Judicial nomination/election','Training for judiciary','Continued legal education'] },
+  { id:51, title:'Patent Attorney', domain:'Legal', icon:'🔬', salary:'$130K–$250K', demand:88, growth:'+15%', desc:'Help inventors and companies protect intellectual property through the patent application and prosecution process.', skills:['Patent Law','Technical Background','USPTO Procedures','IP Strategy','Claim Drafting','Prior Art Searches','Licensing'], softSkills:['Technical Curiosity','Precision','Business Sense'], roadmap:['Science/Engineering + Law degree','USPTO Patent Bar exam','Work at IP law firm','Build technical specialization','Make partner or in-house IP counsel','Build client portfolio'] },
+  { id:52, title:'Compliance Officer', domain:'Legal', icon:'📜', salary:'$70K–$140K', demand:90, growth:'+18%', desc:'Ensure organizations adhere to regulatory requirements and internal policies across industries.', skills:['Regulatory Knowledge','Risk Assessment','Policy Development','Audit Procedures','AML/KYC','Documentation','Legal Research'], softSkills:['Integrity','Detail Orientation','Communication'], roadmap:['Law/Finance/Business degree','CRCM or CCEP certification','Entry compliance analyst role','Develop regulatory expertise','Compliance manager position','Chief Compliance Officer track'] },
+
+  // SCIENCE
+  { id:53, title:'Biologist', domain:'Science', icon:'🧬', salary:'$60K–$120K', demand:82, growth:'+12%', desc:'Study living organisms and their interactions with the environment through research and experimentation.', skills:['Lab Techniques','PCR/CRISPR','Microscopy','Data Analysis','Scientific Writing','Statistics','Bioinformatics'], softSkills:['Curiosity','Patience','Rigor'], roadmap:['Biology/Life Sciences degree','Research experience (volunteer/intern)','Masters or PhD for research careers','Publish in peer-reviewed journals','Postdoc or industry research role','PI or biotech scientist position'] },
+  { id:54, title:'Environmental Scientist', domain:'Science', icon:'🌿', salary:'$55K–$105K', demand:88, growth:'+22%', desc:'Study environmental issues, assess pollution, and develop solutions to protect ecosystems and public health.', skills:['Environmental Sampling','GIS Mapping','Data Analysis','Report Writing','Environmental Law','Chemistry','Fieldwork'], softSkills:['Sustainability Passion','Communication','Outdoor Stamina'], roadmap:['Environmental science degree','Field research experience','NEPA/environmental regulation knowledge','Entry environmental consultant role','State certifications','Lead environmental impact assessments'] },
+  { id:55, title:'Physicist', domain:'Science', icon:'⚛️', salary:'$80K–$160K', demand:78, growth:'+9%', desc:'Explore the fundamental laws of nature through theoretical and experimental research across many scales.', skills:['Advanced Mathematics','Quantum Mechanics','Statistical Mechanics','Data Analysis','Python/MATLAB','Simulation','Lab Skills'], softSkills:['Abstract Thinking','Persistence','Curiosity'], roadmap:['Physics degree','Graduate research (Masters/PhD)','Specialize (particle/condensed/astro)','Postdoctoral research','Industry (quantum computing, finance)','Academic faculty or national lab'] },
+  { id:56, title:'Geologist', domain:'Science', icon:'🪨', salary:'$65K–$130K', demand:80, growth:'+10%', desc:'Study the Earth\'s structure, processes, and history to locate resources and assess natural hazards.', skills:['Field Mapping','Petrography','GIS','Geochemistry','Structural Geology','Remote Sensing','Technical Writing'], softSkills:['Field Endurance','Observation Skills','Problem-Solving'], roadmap:['Geology/Earth Science degree','Field camp experience','Masters for advanced roles','Internship at oil/mining company','Professional Geologist license','Specialize in petroleum/environmental'] },
+
+  // TRADES
+  { id:57, title:'Electrician', domain:'Trades', icon:'⚡', salary:'$55K–$100K', demand:95, growth:'+15%', desc:'Install, maintain, and repair electrical wiring, equipment, and systems in residential and commercial settings.', skills:['Electrical Wiring','NEC Code','Blueprint Reading','Conduit Bending','Panel Installation','Troubleshooting','Safety Procedures'], softSkills:['Physical Stamina','Precision','Problem-Solving'], roadmap:['High school + vocational training','4–5 year apprenticeship','Journeyman electrician license','2+ years as journeyman','Master electrician license','Start own electrical contracting business'] },
+  { id:58, title:'Plumber', domain:'Trades', icon:'🔧', salary:'$50K–$95K', demand:93, growth:'+12%', desc:'Install and repair pipes, fixtures, and systems for water, gas, and sewage in buildings.', skills:['Pipe Fitting','Plumbing Codes','Soldering','Water Heater Installation','Drain Cleaning','Blueprint Reading','Gas Line Work'], softSkills:['Physical Dexterity','Customer Service','Problem-Solving'], roadmap:['Plumbing apprenticeship (4 years)','Journeyman license','Commercial/residential specialization','Master plumber license','Hire and train apprentices','Business ownership'] },
+  { id:59, title:'HVAC Technician', domain:'Trades', icon:'❄️', salary:'$45K–$90K', demand:90, growth:'+13%', desc:'Install, maintain, and repair heating, cooling, and ventilation systems for homes and businesses.', skills:['HVAC Systems','Refrigerant Handling','Electrical Diagnostics','EPA 608 Certification','Sheet Metal Work','Troubleshooting','Blueprint Reading'], softSkills:['Customer Service','Systematic Troubleshooting','Physical Fitness'], roadmap:['HVAC training program (6–24 months)','EPA 608 certification','Apprenticeship (3–5 years)','Journeyman HVAC technician','Specialize in commercial systems','Master technician or business owner'] },
+  { id:60, title:'Welder', domain:'Trades', icon:'🔥', salary:'$40K–$85K', demand:85, growth:'+8%', desc:'Join metal parts together using various welding techniques for construction, manufacturing, and repairs.', skills:['MIG/TIG/Stick Welding','Blueprint Reading','Metallurgy Basics','Safety Procedures','Measurement','Cutting Tools','Quality Inspection'], softSkills:['Precision','Patience','Safety Consciousness'], roadmap:['Welding trade school (6–12 months)','AWS certification','Entry welder role','Underwater/pipeline specialization','CWI inspector certification','Welding engineer or supervisor path'] },
+
+  // MEDIA
+  { id:61, title:'Journalist', domain:'Media', icon:'📰', salary:'$35K–$90K', demand:72, growth:'-3%', desc:'Research, investigate, and report on news stories across print, digital, broadcast, and investigative media.', skills:['News Writing','Investigative Reporting','AP Style','Interviewing','Video Journalism','Social Media','Fact-Checking'], softSkills:['Curiosity','Integrity','Persistence'], roadmap:['Journalism/Communications degree','Campus newspaper or internship','Beat reporting at local outlet','Build digital journalism skills','Data journalism certification','Investigative or national outlet'] },
+  { id:62, title:'Public Relations Specialist', domain:'Media', icon:'📣', salary:'$50K–$100K', demand:80, growth:'+10%', desc:'Manage a company\'s public image and media relations through press releases, events, and crisis communication.', skills:['Press Release Writing','Media Relations','Crisis Communications','Social Media Management','Event Planning','Pitching','Brand Messaging'], softSkills:['Communication','Relationship Building','Grace Under Pressure'], roadmap:['Communications/PR degree','PR agency internship','Entry PR coordinator','PRSA accreditation','Account manager in PR','Communications director or VP'] },
+  { id:63, title:'Broadcast Journalist', domain:'Media', icon:'📺', salary:'$40K–$110K', demand:70, growth:'-5%', desc:'Present news stories on television or radio, combining reporting, presenting, and storytelling skills.', skills:['On-Camera Presence','Scriptwriting','Video Editing','Interviewing','News Judgment','Live Reporting','Social Media'], softSkills:['Clear Communication','Composure','Adaptability'], roadmap:['Journalism/Broadcasting degree','College TV/radio station experience','Small market television job','Build on-air reel','Anchor or reporter in larger market','Network television or national role'] },
+  { id:64, title:'Social Media Manager', domain:'Media', icon:'📱', salary:'$45K–$90K', demand:92, growth:'+25%', desc:'Manage brand presence across social platforms through content creation, community management, and analytics.', skills:['Content Creation','Social Analytics','Copywriting','Photography/Video','Community Management','Paid Social','Brand Voice'], softSkills:['Creativity','Trend Awareness','Customer Service'], roadmap:['Marketing/Communications degree','Build own social presence first','Freelance social management','In-house social media coordinator','Grow to social media manager','Head of Social or Content Director'] },
+
+  // GOVERNMENT
+  { id:65, title:'Policy Analyst', domain:'Government', icon:'📊', salary:'$55K–$110K', demand:80, growth:'+8%', desc:'Research and analyze public policies to evaluate their effectiveness and propose evidence-based improvements.', skills:['Policy Research','Statistical Analysis','Report Writing','Legislative Knowledge','Stakeholder Engagement','Econometrics','Public Speaking'], softSkills:['Analytical Thinking','Objectivity','Communication'], roadmap:['Political Science/Economics degree','Internship at government agency or NGO','Masters in Public Policy','Entry analyst at think tank or agency','Build policy expertise in one area','Senior analyst or policy director'] },
+  { id:66, title:'Civil Servant / IAS Officer', domain:'Government', icon:'🏛️', salary:'$40K–$80K', demand:85, growth:'+5%', desc:'Implement government policies, administer public services, and ensure effective governance at all levels.', skills:['Public Administration','Policy Implementation','Budget Management','Legal Knowledge','Communication','Report Writing','Decision Making'], softSkills:['Integrity','Leadership','Service Orientation'], roadmap:['Degree in any discipline','UPSC/State PSC civil services exam','Intensive exam preparation (2–3 years)','IAS/IPS/IFS selection','Probationary training','District and state-level postings'] },
+  { id:67, title:'Urban Planner', domain:'Government', icon:'🏙️', salary:'$60K–$105K', demand:82, growth:'+10%', desc:'Design and manage land use, transportation, and community development to create sustainable cities.', skills:['GIS Mapping','Zoning Laws','Urban Design','Community Engagement','Environmental Planning','Policy Writing','Data Analysis'], softSkills:['Systems Thinking','Collaborative Leadership','Public Communication'], roadmap:['Urban Planning/Architecture degree','Internship at city planning department','Masters in Urban Planning (AICP)','Entry planner at municipality','Gain AICP certification','Senior planner or planning director'] },
+  { id:68, title:'Diplomat / Foreign Service Officer', domain:'Government', icon:'🌐', salary:'$50K–$120K', demand:75, growth:'+5%', desc:'Represent national interests abroad, negotiate international agreements, and foster diplomatic relations.', skills:['International Relations','Foreign Languages','Negotiation','Political Analysis','Report Writing','Cultural Intelligence','Protocol Knowledge'], softSkills:['Cultural Sensitivity','Adaptability','Discretion'], roadmap:['International Relations/Political Science degree','Foreign Service exam (FSOT)','Oral assessment + medical/security clearance','Entry-level officer (FS-04)','Overseas assignments','Senior FSO or ambassador track'] },
+];
+
+let currentDomain = 'all';
+let searchQuery = '';
+
+function getDomainColor(domain) {
+  const d = DOMAINS.find(x => x.id === domain);
+  return d ? d.color : '#ffffff';
+}
+
+function getDemandLevel(demand) {
+  if (demand >= 90) return 'high';
+  if (demand >= 75) return 'medium';
+  return 'low';
+}
+
+function renderTicker() {
+  const items = [
+    ...JOBS.slice(0, 20).map(j => `<span class="ticker-item">${j.icon} ${j.title} — ${j.salary}</span>`),
+    ...JOBS.slice(0, 20).map(j => `<span class="ticker-item ${j.demand > 90 ? 'hot' : ''}">${j.icon} ${j.title} — ${j.salary}</span>`)
+  ].join('');
+  document.getElementById('ticker').innerHTML = items + items;
+}
+
+function renderFilters() {
+  const domains = ['all', ...DOMAINS.map(d => d.id)];
+  document.getElementById('filterChips').innerHTML = domains.map(d => `
+    <button class="chip ${d === currentDomain ? 'active' : ''}" data-domain="${d}" onclick="setDomain('${d}')">
+      ${d === 'all' ? '⚡ All Domains' : DOMAINS.find(x => x.id === d)?.icon + ' ' + d}
+    </button>
+  `).join('');
+}
+
+function setDomain(domain) {
+  currentDomain = domain;
+  renderFilters();
+  renderJobs();
+}
+
+function handleSearch() {
+  searchQuery = document.getElementById('searchInput').value.toLowerCase();
+  renderJobs();
+}
+
+document.getElementById('searchInput').addEventListener('keyup', (e) => {
+  if (e.key === 'Enter') handleSearch();
+  if (e.target.value === '') { searchQuery = ''; renderJobs(); }
+});
+
+function filterJobs() {
+  return JOBS.filter(job => {
+    const matchesDomain = currentDomain === 'all' || job.domain === currentDomain;
+    const matchesSearch = !searchQuery || 
+      job.title.toLowerCase().includes(searchQuery) ||
+      job.domain.toLowerCase().includes(searchQuery) ||
+      job.skills.some(s => s.toLowerCase().includes(searchQuery)) ||
+      job.desc.toLowerCase().includes(searchQuery);
+    return matchesDomain && matchesSearch;
+  });
+}
+
+function renderJobs() {
+  const jobs = filterJobs();
+  document.getElementById('resultsCount').textContent = `${jobs.length} jobs found`;
+
+  if (jobs.length === 0) {
+    document.getElementById('jobGrid').innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">🔍</div>
+        <h3>No results found</h3>
+        <p>Try a different search or domain filter.</p>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('jobGrid').innerHTML = jobs.map((job, i) => {
+    const domainColor = getDomainColor(job.domain);
+    const demandLevel = getDemandLevel(job.demand);
+    const isPositiveGrowth = !job.growth.startsWith('-');
+    return `
+    <div class="job-card card-${job.domain}" style="animation-delay:${i * 0.04}s" onclick="openModal(${job.id})">
+      <div class="card-top">
+        <div class="card-icon" style="background:${domainColor}18">${job.icon}</div>
+        <span class="domain-badge">${job.domain}</span>
+      </div>
+      <div class="card-title">${job.title}</div>
+      <div class="card-salary">${job.salary}</div>
+      <div class="card-desc">${job.desc}</div>
+      <div class="skills-label">Key Skills</div>
+      <div class="skills-list">
+        ${job.skills.slice(0,4).map((s,idx) => `<span class="skill-tag ${idx < 2 ? 'core' : ''}">${s}</span>`).join('')}
+        ${job.skills.length > 4 ? `<span class="skill-tag">+${job.skills.length - 4} more</span>` : ''}
+      </div>
+      <div class="card-footer">
+        <div class="demand-bar-wrap">
+          <div class="demand-bar"><div class="demand-fill ${demandLevel}" style="width:${job.demand}%"></div></div>
+          ${job.demand}% demand
+        </div>
+        <span class="growth-badge ${isPositiveGrowth ? '' : 'neg'}">${job.growth}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openModal(id) {
+  const job = JOBS.find(j => j.id === id);
+  if (!job) return;
+  const domainColor = getDomainColor(job.domain);
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-header">
+      <div class="modal-domain">${job.domain} Domain</div>
+      <div class="modal-title" style="color:${domainColor}">${job.icon} ${job.title}</div>
+      <div class="modal-salary">${job.salary} / year</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">About this Role</div>
+      <p class="modal-desc">${job.desc} This role has a <strong>${job.demand}% demand score</strong> with an expected job growth of <strong>${job.growth}</strong> in the coming years.</p>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Technical Skills Required</div>
+      <div class="modal-skills">
+        ${job.skills.map((s,i) => `<span class="modal-skill ${i < 2 ? 'core' : ''}">${s}</span>`).join('')}
+      </div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Soft Skills</div>
+      <div class="modal-skills">
+        ${job.softSkills.map(s => `<span class="modal-skill soft">${s}</span>`).join('')}
+      </div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Roadmap to Success</div>
+      <div class="roadmap-steps">
+        ${job.roadmap.map((step, i) => `
+          <div class="roadmap-step">
+            <div class="step-num">${i+1}</div>
+            <div class="step-content">${step}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+// Init
+renderTicker();
+renderFilters();
+renderJobs();
+</script>
+</body>
+</html>
